@@ -2,19 +2,32 @@
 
 ## 第一步：设置 API Key
 
-在使用之前，你需要设置 OpenAI API Key。
+有两种方式设置 API Key：
 
-### Windows PowerShell:
+### 方法 1：使用 .env 文件（推荐）⭐
+
+1. 在项目根目录创建 `.env` 文件
+2. 添加以下内容：
+   ```
+   OPENAI_API_KEY=sk-your-actual-api-key-here
+   ```
+3. 将 `sk-your-actual-api-key-here` 替换为你的实际 API Key
+
+详细说明请查看 [ENV_SETUP.md](ENV_SETUP.md)
+
+### 方法 2：设置环境变量
+
+#### Windows PowerShell:
 ```powershell
 $env:OPENAI_API_KEY="your-api-key-here"
 ```
 
-### Windows CMD:
+#### Windows CMD:
 ```cmd
 set OPENAI_API_KEY=your-api-key-here
 ```
 
-### Linux/Mac:
+#### Linux/Mac:
 ```bash
 export OPENAI_API_KEY="your-api-key-here"
 ```

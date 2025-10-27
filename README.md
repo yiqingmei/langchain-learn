@@ -34,21 +34,38 @@ pip install -r requirements.txt
 
 ### 2. 配置环境
 
-设置 OpenAI API Key：
+**推荐方式：使用 .env 文件**
 
-**Windows:**
+创建 `.env` 文件（文件已被 .gitignore 忽略，不会被提交）：
+
+在项目根目录创建文件：`.env`（注意文件名前面有点）
+
+**支持 OpenAI 和 DeepSeek 两种 API！**
+
+**使用 DeepSeek（推荐，更便宜）：**
+```
+API_KEY=sk-your-deepseek-key
+BASE_URL=https://api.deepseek.com
+MODEL=deepseek-chat
+```
+
+**使用 OpenAI：**
+```
+OPENAI_API_KEY=sk-your-openai-key
+```
+
+详细配置说明请查看 [DEEPSEEK_CONFIG.md](DEEPSEEK_CONFIG.md)
+
+**或者使用环境变量：**
+
+Windows PowerShell:
 ```powershell
 $env:OPENAI_API_KEY="your-api-key"
 ```
 
-**Linux/Mac:**
+Linux/Mac:
 ```bash
 export OPENAI_API_KEY='your-api-key'
-```
-
-或者创建 `.env` 文件：
-```
-OPENAI_API_KEY=your-api-key
 ```
 
 ### 3. 运行示例
@@ -201,6 +218,9 @@ result = graph.invoke(state, config=config)
 
 ## 📝 常见问题
 
+### Q: 配置了 .env 但仍检测不到 API Key？
+A: 可能是 BOM 字符问题，查看 [.env文件问题解决.md](.env文件问题解决.md)
+
 ### Q: 如何添加新的节点？
 A: 定义节点函数，使用 `workflow.add_node("name", node_func)` 添加
 
@@ -209,6 +229,9 @@ A: 使用 `add_edge("node", "node")` 让节点指向自己
 
 ### Q: 如何处理错误？
 A: 可以使用 `try-except` 在节点中处理，或实现错误恢复节点
+
+### Q: 如何使用 DeepSeek 而不是 OpenAI？
+A: 在 `.env` 中配置 `API_KEY`、`BASE_URL` 和 `MODEL`，详见 [DEEPSEEK_CONFIG.md](DEEPSEEK_CONFIG.md)
 
 ## 🔗 参考资源
 

@@ -4,10 +4,14 @@
 """
 import os
 from typing import Annotated, TypedDict
+from dotenv import load_dotenv
 from langchain_openai import ChatOpenAI
 from langchain_core.messages import HumanMessage, AIMessage
 from langgraph.graph import StateGraph, END
 from langgraph.checkpoint.memory import MemorySaver
+
+# 加载 .env 文件
+load_dotenv()
 
 # 定义 Agent 的状态
 class AgentState(TypedDict):
@@ -59,10 +63,20 @@ def calculator_node(state: AgentState) -> AgentState:
     return state
 
 
-# 定义 LLM 节点 - 使用 OpenAI
+# 定义 LLM 节点 - 支持 OpenAI 和 DeepSeek
 def llm_node(state: AgentState) -> AgentState:
     """使用 LLM 处理一般问题"""
-    llm = ChatOpenAI(model="gpt-3.5-turbo", temperature=0)
+    # 支持不同的 API provider
+    api_key = os.getenv("API_KEY") or os.getenv("OPENAI_API_KEY")
+    base_url = os.getenv("BASE_URL")
+    model = os.getenv("MODEL", "gpt-3.5-turbo")
+    
+    llm = ChatOpenAI(
+        model=model,
+        api_key=api_key,
+        base_url=base_url,
+        temperature=0
+    )
     messages = state["messages"]
     
     response = llm.invoke(messages)
@@ -133,11 +147,19 @@ def main():
     print("\n输入 'quit' 退出程序")
     print("=" * 50)
     
-    # 检查环境变量
-    if not os.getenv("OPENAI_API_KEY"):
-        print("\n警告: 未找到 OPENAI_API_KEY 环境变量")
-        print("请设置环境变量：export OPENAI_API_KEY='your-api-key'")
-        print("或者创建 .env 文件")
+    # 检查 API Key（支持 API_KEY 和 OPENAI_API_KEY）
+    api_key = os.getenv("API_KEY") or os.getenv("OPENAI_API_KEY")
+    if not api_key:
+        print("\n⚠️  未找到 API_KEY 或 OPENAI_API_KEY 环境变量")
+        print("\n使用 DeepSeek:")
+        print("  在 .env 文件中添加：")
+        print("    API_KEY=sk-...")
+        print("    BASE_URL=https://api.deepseek.com")
+        print("    MODEL=deepseek-chat")
+        print("\n使用 OpenAI:")
+        print("  在 .env 文件中添加：")
+        print("    OPENAI_API_KEY=sk-...")
+        print("\n或者设置环境变量")
         return
     
     # 创建 graph

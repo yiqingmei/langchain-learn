@@ -3,6 +3,10 @@
 """
 import sys
 import os
+from dotenv import load_dotenv
+
+# 加载 .env 文件
+load_dotenv()
 
 def show_menu():
     """显示菜单"""
@@ -20,14 +24,22 @@ def show_menu():
 
 def check_api_key():
     """检查 API Key"""
-    if not os.getenv("OPENAI_API_KEY"):
-        print("\n⚠️  警告: 未设置 OPENAI_API_KEY")
-        print("\n请设置环境变量：")
-        print("Windows PowerShell:")
-        print('  $env:OPENAI_API_KEY="your-api-key"')
-        print("\nLinux/Mac:")
-        print('  export OPENAI_API_KEY="your-api-key"')
+    api_key = os.getenv("API_KEY") or os.getenv("OPENAI_API_KEY")
+    if not api_key:
+        print("\n⚠️  警告: 未设置 API_KEY 或 OPENAI_API_KEY")
+        print("\n请设置 API Key（选择一种）：")
+        print("\n【使用 DeepSeek】")
+        print("  在 .env 文件中添加：")
+        print("    API_KEY=sk-your-key")
+        print("    BASE_URL=https://api.deepseek.com")
+        print("    MODEL=deepseek-chat")
+        print("\n【使用 OpenAI】")
+        print("  在 .env 文件中添加：")
+        print("    OPENAI_API_KEY=sk-your-key")
         return False
+    
+    provider = "OpenAI" if os.getenv("OPENAI_API_KEY") else "DeepSeek"
+    print(f"\n✅ 已检测到 API Key (使用 {provider})")
     return True
 
 

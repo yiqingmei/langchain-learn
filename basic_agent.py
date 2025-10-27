@@ -4,9 +4,13 @@
 """
 import os
 from typing import TypedDict
+from dotenv import load_dotenv
 from langchain_openai import ChatOpenAI
 from langchain_core.messages import HumanMessage
 from langgraph.graph import StateGraph, END
+
+# 加载 .env 文件
+load_dotenv()
 
 # 定义状态 - 存储对话消息
 class GraphState(TypedDict):
@@ -15,7 +19,17 @@ class GraphState(TypedDict):
 
 def simple_agent_node(state: GraphState) -> GraphState:
     """简单的 agent 节点，调用 LLM 处理用户消息"""
-    llm = ChatOpenAI(model="gpt-3.5-turbo", temperature=0.7)
+    # 支持不同的 API provider
+    api_key = os.getenv("API_KEY") or os.getenv("OPENAI_API_KEY")
+    base_url = os.getenv("BASE_URL")  # 默认使用 OpenAI，DeepSeek 需要设置
+    model = os.getenv("MODEL", "gpt-3.5-turbo")
+    
+    llm = ChatOpenAI(
+        model=model,
+        api_key=api_key,
+        base_url=base_url,
+        temperature=0.7
+    )
     
     # 获取当前对话消息
     messages = state["messages"]
@@ -35,9 +49,15 @@ def main():
     print("\n输入你的问题，输入 'exit' 退出\n")
     
     # 检查 API Key
-    if not os.getenv("OPENAI_API_KEY"):
-        print("⚠️  请设置 OPENAI_API_KEY 环境变量")
-        print("例如：export OPENAI_API_KEY='sk-...'")
+    api_key = os.getenv("API_KEY") or os.getenv("OPENAI_API_KEY")
+    if not api_key:
+        print("⚠️  请设置 API_KEY 或 OPENAI_API_KEY 环境变量")
+        print("\n使用 OpenAI:")
+        print("  OPENAI_API_KEY=sk-...")
+        print("\n使用 DeepSeek:")
+        print("  API_KEY=sk-...")
+        print("  BASE_URL=https://api.deepseek.com")
+        print("  MODEL=deepseek-chat")
         return
     
     # 创建图
